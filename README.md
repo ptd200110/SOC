@@ -9,9 +9,9 @@
 | IDS | Suricata | - |
 
 ## Quick Start
-\`\`\`bash
+bash:
 cd 1-lab-setup && docker-compose up -d
-\`\`\`
+
 
 ## MITRE ATT&CK
 | Tactic | Technique |
