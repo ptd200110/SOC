@@ -1,0 +1,5 @@
+*.tar
+*.gz
+4-evidence/logs/*.log
+.env*
+secrets/

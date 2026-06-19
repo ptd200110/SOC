@@ -1,0 +1,84 @@
+networks:
+  soc-lab:
+    driver: bridge
+
+volumes:
+  teamcity_data:
+  teamcity_logs:
+  postgres_data:
+  elasticsearch_data:
+
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: tc-postgres
+    environment:
+      POSTGRES_DB: teamcity
+      POSTGRES_USER: teamcity
+      POSTGRES_PASSWORD: teamcity123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - soc-lab
+    restart: unless-stopped
+
+  teamcity:
+    image: jetbrains/teamcity-server:2023.11.3
+    container_name: tc-server
+    ports:
+      - '8111:8111'
+    environment:
+      TEAMCITY_SERVER_MEM_OPTS: '-Xmx1g'
+    volumes:
+      - teamcity_data:/data/teamcity_server/datadir
+      - teamcity_logs:/opt/teamcity/logs
+    depends_on:
+      - postgres
+    networks:
+      - soc-lab
+    restart: unless-stopped
+
+  elasticsearch:
+    image: elasticsearch:8.13.0
+    container_name: elk-elastic
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xmx1g -Xms1g
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    ports:
+      - '9200:9200'
+    networks:
+      - soc-lab
+    restart: unless-stopped
+
+  kibana:
+    image: kibana:8.13.0
+    container_name: elk-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    volumes:
+      - ./kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+    ports:
+      - '5601:5601'
+    depends_on:
+      - elasticsearch
+    networks:
+      - soc-lab
+    restart: unless-stopped
+
+  logstash:
+    image: logstash:8.13.0
+    container_name: elk-logstash
+    environment:
+      - LS_JAVA_OPTS=-Xmx512m -Xms512m
+    volumes:
+      - teamcity_logs:/logs/teamcity:ro
+      - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    depends_on:
+      - elasticsearch
+    networks:
+      - soc-lab
+    restart: unless-stopped

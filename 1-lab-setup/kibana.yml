@@ -1,0 +1,6 @@
+server.host: "0.0.0.0"
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+xpack.encryptedSavedObjects.encryptionKey: "a7f8e9d0c1b2a3f4e5d6c7b8a9f0e1d2"
+xpack.reporting.encryptionKey: "b8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3"
+xpack.security.encryptionKey: "c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4"
+
