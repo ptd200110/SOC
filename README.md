@@ -41,21 +41,21 @@ docker-compose up -d
 ## Evidence
 
 ### TeamCity Victim Server (localhost:8111)
-![TeamCity Dashboard]
+[TeamCity Dashboard]
 
 <img width="874" height="770" alt="image" src="https://github.com/user-attachments/assets/c52f684c-054a-40c8-b948-ba659b3b4831" />
 
 *TeamCity 2023.11.3 running as the victim server — confirmed vulnerable version*>
 
 ### Kibana SIEM — SOC Monitor Dashboard
-![Kibana SOC Dashboard]
+[Kibana SOC Dashboard]
 
 <img width="909" height="664" alt="image" src="https://github.com/user-attachments/assets/8d020648-846a-43f9-a94c-cee48f31b8e3" />
 
 *Real-time log monitoring dashboard showing attack activity timeline (June 19, 2026)*
 
 ### Kibana Alert Rule — Enabled & Running
-![Kibana Alert Rule]
+[Kibana Alert Rule]
 
 <img width="1004" height="338" alt="image" src="https://github.com/user-attachments/assets/bc9c9768-aad4-4906-92a5-75909d21991b" />
 
