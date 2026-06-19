@@ -25,12 +25,6 @@ cd 1-lab-setup
 docker-compose up -d
 ```
 
-| Service | URL |
-|---|---|
-| TeamCity (Victim) | http://localhost:8111 |
-| Kibana (SIEM) | http://localhost:5601 |
-| Elasticsearch | http://localhost:9200 |
-
 ---
 
 ## Attack Chain (MITRE ATT&CK)
