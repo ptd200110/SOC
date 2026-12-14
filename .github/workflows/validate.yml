@@ -1,0 +1,26 @@
+name: Validate isolated lab configuration
+on:
+  push:
+    branches: [main, portfolio-review]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate Compose without starting vulnerable services
+        working-directory: 1-lab-setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          for key in POSTGRES_PASSWORD KIBANA_SAVED_OBJECTS_KEY KIBANA_REPORTING_KEY KIBANA_SECURITY_KEY; do
+            export "$key=$(openssl rand -hex 32)"
+          done
+          docker compose config --quiet
+          docker compose config --format json | python3 -c 'import json,sys; s=json.load(sys.stdin)["services"]; expected={"teamcity":8111,"elasticsearch":9200,"kibana":5601}; assert set(k for k,v in s.items() if v.get("ports"))==set(expected); assert all(len(s[k]["ports"])==1 and s[k]["ports"][0]["host_ip"]=="127.0.0.1" and int(s[k]["ports"][0]["target"])==p for k,p in expected.items()); print("PASS: all published ports are restricted to loopback")'
