@@ -1,21 +1,15 @@
-# SOC Playbook: CVE-2024-27198 TeamCity Auth Bypass
+# SOC playbook: TeamCity CVE-2024-27198
 
-## Phase 1: TRIAGE (Incident Verification)
-- Review alerts in Kibana: filter by `tag: "suspicious"`
-- Inspect Suricata logs: `sudo tail /var/log/suricata/fast.log | grep CVE`
-- Determine True Positive (TP) if: Request URI contains `;.jsp` or `?jsp=/app/rest` and returns an `HTTP 200` status code.
-- Determine False Positive (FP) if: Triggered by an internal IP, authorized developer testing, or an approved vulnerability scanner.
+## Triage
+- Review Kibana events tagged `suspicious` and correlate with HTTP access logs, timestamps and account audit records.
+- Treat a matching request or HTTP 200 as a lead, not proof of compromise. Confirm unauthorized account or token activity independently.
+- Verify authorized testing against the approved scope; an internal source address alone is not proof of a false positive.
 
----
+## Containment
+- Isolate the affected test instance and preserve relevant logs and account records before destructive actions.
+- Apply network restrictions through the approved firewall or containment process. No automated blocking script is included in this repository.
 
-## Phase 2: CONTAINMENT (Isolation)
-- Block the malicious IP address: `sudo ./block-ip.sh <ATTACKER_IP>`
-- Temporarily shut down TeamCity if necessary: `docker stop tc-server`
-
----
-
-## Phase 3: ERADICATION (Remediation)
-- Audit for unauthorized accounts: `curl -u admin:Admin@123 http://localhost:8111/app/rest/users`
-- Remove the attacker's account: Navigate to **Administration** -> **Users** -> **Delete**
-- Revoke compromised access tokens: Navigate to **Administration** -> **Users** -> **<user>** -> **Tokens** -> **Revoke All**
-- Update TeamCity to the patched version: `docker pull jetbrains/teamcity-server:latest`
+## Eradication and recovery
+- Audit users and tokens through the authenticated administration interface. Revoke unauthorized tokens and rotate exposed credentials.
+- Follow JetBrains guidance to upgrade to a supported fixed version, verify the upgrade, and restore service only after validation.
+- Record the timeline, decisions, remaining risk and evidence. Do not publish raw logs or credentials.

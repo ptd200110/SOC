@@ -16,7 +16,7 @@ services:
     environment:
       POSTGRES_DB: teamcity
       POSTGRES_USER: teamcity
-      POSTGRES_PASSWORD: teamcity123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -27,7 +27,7 @@ services:
     image: jetbrains/teamcity-server:2023.11.3
     container_name: tc-server
     ports:
-      - '8111:8111'
+      - '127.0.0.1:8111:8111'
     environment:
       TEAMCITY_SERVER_MEM_OPTS: '-Xmx1g'
     volumes:
@@ -49,7 +49,7 @@ services:
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
     ports:
-      - '9200:9200'
+      - '127.0.0.1:9200:9200'
     networks:
       - soc-lab
     restart: unless-stopped
@@ -59,10 +59,13 @@ services:
     container_name: elk-kibana
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - KIBANA_SAVED_OBJECTS_KEY=${KIBANA_SAVED_OBJECTS_KEY:?Set a unique key in .env}
+      - KIBANA_REPORTING_KEY=${KIBANA_REPORTING_KEY:?Set a unique key in .env}
+      - KIBANA_SECURITY_KEY=${KIBANA_SECURITY_KEY:?Set a unique key in .env}
     volumes:
       - ./kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     ports:
-      - '5601:5601'
+      - '127.0.0.1:5601:5601'
     depends_on:
       - elasticsearch
     networks:

@@ -1,42 +1,22 @@
-# CVE-2024-27198 — SOC Detection & Incident Response Lab
+# TeamCity SOC Detection and Incident Response Lab
 
-> **Authentication Bypass in JetBrains TeamCity** | CVSS Score: **9.8 (Critical)**
+A defensive laboratory for studying detection and incident response associated with CVE-2024-27198. The repository contains a Docker Compose environment, a Logstash pipeline, an experimental Sigma rule and an incident-response playbook.
 
-This project builds a complete SOC Lab environment to simulate, detect, and respond to CVE-2024-27198 — an authentication bypass vulnerability in JetBrains TeamCity 2023.11.3 using path confusion techniques.
+## Safety and scope
 
----
+The TeamCity version is intentionally vulnerable. Use an isolated disposable VM, not production or an Internet-facing host. Host ports are bound to loopback; Elasticsearch security is disabled for this lab only. Do not expose the services through tunnels or forwarding to untrusted users.
 
-## Lab Architecture
+Before starting, create `1-lab-setup/.env` (ignored by Git) with unique local values for `POSTGRES_PASSWORD`, `KIBANA_SAVED_OBJECTS_KEY`, `KIBANA_REPORTING_KEY` and `KIBANA_SECURITY_KEY`. Use distinct random values of at least 32 characters for the Kibana keys. Rotate previously used lab credentials and keys; changing Compose variables does not automatically rotate an existing database password or migrate encrypted saved objects.
 
-| Component | Technology | Port |
-|---|---|---|
-| Victim Server | TeamCity 2023.11.3 (Docker) | :8111 |
-| Database | PostgreSQL 15 (Docker) | :5432 (internal) |
-| SIEM | ELK Stack 8.13 (Docker) | :9200, :5601 |
-| IDS | Suricata 7.x | — |
-| Attacker | Kali Linux + Burp Suite | — |
+From the lab directory, validate with `docker compose config --quiet`, then start with `docker compose up -d`. Runtime validation of this configuration revision is pending.
 
----
+## Repository contents
 
-## Quick Start
+- `1-lab-setup/`: TeamCity, PostgreSQL, Elasticsearch, Kibana and Logstash configuration.
+- `2-detection/sigma/`: experimental Sigma detection rule; requires appropriate HTTP access logs and field mapping.
+- `3-incident-response/playbook/`: analyst triage, containment and recovery guidance.
 
-```bash
-cd 1-lab-setup
-docker-compose up -d
-```
-
----
-
-## Attack Chain (MITRE ATT&CK)
-
-| Phase | Tactic | Technique | Description |
-|---|---|---|---|
-| 1 | Reconnaissance | — | Identify TeamCity version 2023.11.3 |
-| 2 | Initial Access | T1190 | Exploit auth bypass via `?jsp=` path confusion |
-| 3 | Privilege Escalation | T1078 | Create unauthorized `SYSTEM_ADMIN` account |
-| 4 | Persistence | T1098 | Generate long-lived access token |
-
----
+Suricata rules, an automated blocking script and local screenshot files are not included in the current repository. Detection accuracy, field mapping and false-positive rates have not been independently measured. HTTP status alone does not establish compromise.
 
 ## Evidence
 
@@ -63,61 +43,13 @@ docker-compose up -d
 
 ---
 
-## Repository Structure
 
-```
-.
-├── 1-lab-setup/
-│   ├── docker-compose.yml      # Full stack: TeamCity + PostgreSQL + ELK
-│   ├── logstash.conf           # Log pipeline with suspicious tag detection
-│   └── kibana.yml              # Kibana configuration
-├── 2-detection/
-│   ├── sigma/
-│   │   └── cve-2024-27198-detect.yml   # Sigma detection rule (MITRE T1190)
-│   └── ids-ips/suricata/
-│       └── cve-2024-27198.rules        # Suricata IDS rules (3 rules)
-├── 3-incident-response/
-│   ├── playbook/
-│   │   └── SOC-Playbook.md             # Triage → Containment → Eradication
-│   └── containment/
-│       └── block-ip.sh                 # Auto IP blocking script
-└── 4-evidence/
-    └── screenshots/                    # Attack evidence (5 screenshots)
-```
+## Validation roadmap
 
----
-
-## Detection Coverage
-
-### Sigma Rule
-Detects path confusion patterns (`?jsp=`, `;.jsp`) targeting TeamCity REST API endpoints with HTTP 200 responses.
-
-### Suricata IDS Rules
-| Rule ID | Description |
-|---|---|
-| SID 9000001 | Path confusion using `;.jsp` suffix |
-| SID 9000002 | Unauthorized access to `/app/rest/users` |
-| SID 9000003 | POST request creating unauthorized admin |
-
-### Logstash Pipeline
-Automatically tags logs containing `;`, `.jsp`, or `jsp=` as `suspicious` and forwards to Elasticsearch index `teamcity-logs-*`.
-
----
-
-## Incident Response Playbook
-
-See [`3-incident-response/playbook/SOC-Playbook.md`](3-incident-response/playbook/SOC-Playbook.md)
-
-| Phase | Action |
-|---|---|
-| Triage | Verify alert in Kibana / Suricata logs |
-| Containment | Block attacker IP via `block-ip.sh` |
-| Eradication | Remove unauthorized accounts, revoke tokens, patch TeamCity |
-
----
+Use sanitized synthetic logs to test positive and negative detection cases, document field mappings, and measure alert quality. Existing screenshots are historical lab evidence, not validation of this revision.
 
 ## References
 
-- [NVD — CVE-2024-27198](https://nvd.nist.gov/vuln/detail/CVE-2024-27198)
-- [Rapid7 Analysis](https://www.rapid7.com/blog/post/2024/03/04/cve-2024-27198-and-cve-2024-27199-jetbrains-teamcity-multiple-authentication-bypass-vulnerabilities/)
+- [NVD CVE-2024-27198](https://nvd.nist.gov/vuln/detail/CVE-2024-27198)
 - [MITRE ATT&CK T1190](https://attack.mitre.org/techniques/T1190/)
+- [Incident response playbook](3-incident-response/playbook/SOC-Playbook.md)
